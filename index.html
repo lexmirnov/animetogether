@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Co-Watch List</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --card: #ffffff;
+    --border: #e2dfd8;
+    --accent-m: #9a6f2e;
+    --accent-f: #2e7a9a;
+    --accent-both: #3a7a4a;
+    --text: #2a2a2a;
+    --muted: #888880;
+    --tag-bg: #f0ede8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    padding: 48px 24px 80px;
+  }
+
+  header {
+    max-width: 860px;
+    margin: 0 auto 60px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 40px;
+  }
+
+  header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    color: #1a1a1a;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    max-width: 600px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 24px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-m { background: var(--accent-m); }
+  .dot-f { background: var(--accent-f); }
+  .dot-both { background: var(--accent-both); }
+
+  .list {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: #c8c4bc; }
+
+  .card-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 20px 24px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--muted);
+    min-width: 28px;
+    font-weight: 400;
+    flex-shrink: 0;
+  }
+
+  .title-block { flex: 1; }
+
+  .title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .hook {
+    margin-top: 6px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 0.7rem;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .card.open .chevron { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .card.open .card-body { display: block; }
+
+  .perspective {
+    padding: 20px 24px 20px 68px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .perspective:last-child { border-bottom: none; }
+
+  .perspective-label {
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .perspective-m .perspective-label { color: var(--accent-m); }
+  .perspective-f .perspective-label { color: var(--accent-f); }
+
+  .perspective p {
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color: #4a4a4a;
+  }
+
+  .hook-block {
+    padding: 14px 24px 14px 68px;
+    background: rgba(0,0,0,0.02);
+    border-top: 1px solid var(--border);
+  }
+
+  .hook-block p {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  .hook-block strong {
+    color: var(--accent-both);
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  .section-label {
+    max-width: 860px;
+    margin: 48px auto 16px;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-left: 4px;
+  }
+
+  .section-label:first-of-type { margin-top: 0; }
+
+  em { font-style: italic; color: #8b929e; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Co-Watch List</h1>
+  <p>Curated for both of you. Each show described from two angles — what speaks to him, what speaks to her. Both overlap on Frieren, Spice & Wolf, Apothecary Diaries, Champloo, and Dungeon Meshi. Tolkien & Martin readers. Sopranos & TBBT. Darkness is welcome as long as it serves the story.</p>
+  <div class="legend">
+    <div class="legend-item"><div class="dot dot-m"></div> His angle — character chemistry, humor, recognizable humanity</div>
+    <div class="legend-item"><div class="dot dot-f"></div> Her angle — strategy, ideology, moral architecture, high stakes</div>
+    <div class="legend-item"><div class="dot dot-both"></div> The hook — why to start tonight</div>
+  </div>
+</header>
+
+<p class="section-label">Start Here</p>
+<div class="list">
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num">01</span>
+      <div class="title-block">
+        <div class="title">Fullmetal Alchemist: Brotherhood</div>
+        <div class="hook">The one show almost guaranteed to work for both of you simultaneously</div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="perspective perspective-m">
+        <div class="perspective-label"><div class="dot dot-m"></div> His angle</div>
+        <p>Ed Elric is a teenager who made a catastrophic mistake out of love at age 11 and has been paying for it ever since. He's loud, stubborn, genuinely funny — you'll recognize him immediately. The ensemble is as warm as TBBT: everyone is someone you'd know. The humor is real and well-timed, never forced. The world is Tolkien-grade in its internal consistency — there's history and logic behind everything.</p>
+      </div>
+      <div class="perspective perspective-f">
+        <div class="perspective-label"><div class="dot dot-f"></div> Her angle</div>
+        <p>The moral architecture is exceptional — alchemy's law of equivalent exchange is literally the philosophical foundation the entire plot is built on. Roy Mustang is Lelouch-coded: ideologically driven, strategically brilliant, using the system to dismantle the system. The political antagonist is a conspiracy at state level. The villain Homunculi represent human vices made physical. The final act is Code Geass-level in its strategic payoff.</p>
+      </div>
+      <div class="hook-block"><p><strong>Start here.</strong> Her nostalgic rewatch, his first time. The single safest co-watch on this entire list. You will finish an episode and immediately want the next one.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num">02</span>
+      <div class="title-block">
+        <div class="title">Katanagatari</div>
+        <div class="hook">Spice & Wolf if Lawrence and Holo were collecting legendary swords across feudal Japan</div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="perspective perspective-m">
+        <div class="perspective-label"><div class="dot dot-m"></div> His angle</div>
+        <p>Togame is Holo. Same character archetype — brilliant, verbally devastating, manipulative, secretly vulnerable, falling for someone she shouldn't. The banter between her and Shichika has the same warm intellectual friction as Lawrence and Holo. Two people who need each other and are figuring out how to admit it. You'll recognize the dynamic within twenty minutes.</p>
+      </div>
+      <div class="perspective perspective-f">
+        <div class="perspective-label"><div class="dot dot-f"></div> Her angle</div>
+        <p>Togame is a strategist — her entire role is planning, scheming, and outsmarting everyone around her while using Shichika as her weapon. The political backdrop of consolidating imperial power through twelve legendary swords is Machiavellian chess. The show also asks serious questions about what it means to be a tool versus a person, and whether loyalty can exist between unequals.</p>
+      </div>
+      <div class="hook-block"><p><strong>12 episodes × 50 minutes.</strong> Each episode is a self-contained confrontation with a different sword owner. The conclusion recontextualizes everything that came before. Very high fit given your shared Spice & Wolf 9.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num">03</span>
+      <div class="title-block">
+        <div class="title">Seirei no Moribito</div>
+        <div class="hook">Production I.G. at their peak — Frieren's quiet confidence with real political stakes underneath</div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="perspective perspective-m">
+        <div class="perspective-label"><div class="dot dot-m"></div> His angle</div>
+        <p>Balsa is one of the most believable female protagonists in anime — not superhuman, not performing strength, just genuinely good at her job the way Maomao is genuinely good at hers. Her relationship with the young prince she protects develops entirely through behavior, never stated. The fight choreography is technically beautiful and grounded — no flashy nonsense, just craft.</p>
+      </div>
+      <div class="perspective perspective-f">
+        <div class="perspective-label"><div class="dot dot-f"></div> Her angle</div>
+        <p>The political intrigue is the backbone — a prince is secretly a threat to the imperial order, and his own father has ordered his death. Balsa navigates a world where the state, the court, and ancient spiritual forces are all in conflict. The world has Tolkien-level depth: there's history and consequence behind everything. A woman operating entirely on personal principle in a world of institutional power.</p>
+      </div>
+      <div class="hook-block"><p><strong>Made by the same studio as Ghost in the Shell.</strong> The same emotional register as Frieren — quiet, earned, unhurried. 26 episodes.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num">04</span>
+      <div class="title-block">
+        <div class="title">Ranking of Kings</div>
+        <div class="hook">Looks like a children's picture book. Has the moral complexity of George R.R. Martin</div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="perspective perspective-m">
+        <div class="perspective-label"><div class="dot dot-m"></div> His angle</div>
+        <p>The Martin principle in full operation. You attach to characters immediately — and then have everything you thought you knew about them overturned, not through cheap twists but because you're shown their actual humanity. Every apparent villain turns out to have comprehensible motivations. Once the ensemble is established, the warmth is TBBT-level — you genuinely love these people.</p>
+      </div>
+      <div class="perspective perspective-f">
+        <div class="perspective-label"><div class="dot dot-f"></div> Her angle</div>
+        <p>The strategic and ideological dimension is exceptional — every faction has a coherent worldview and the conflict between them is about genuinely competing values, not merely power. The protagonist Bojji's journey is an argument: that strength isn't what you think it is. Reminiscent of her Frieren and AoT appreciation — shows that appear simple and reveal something serious underneath.</p>
+      </div>
+      <div class="hook-block"><p><strong>Give it 3 episodes before judging.</strong> Almost everyone who tries it is surprised by what it becomes. One of the most emotionally complete fantasy stories in recent anime.</p></div>
+    </div>
+  </div>
+
+</div>
+
+<p class="section-label">Strong Fits</p>
+<div class="list">
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num">05</span>
+      <div class="title-block">
+        <div class="title">Dororo <em>(2019)</em></div>
+        <div class="hook">MAPPA animation — darkness that serves character, never the other way around</div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="perspective perspective-m">
+        <div class="perspective-label"><div class="dot dot-m"></div> His angle</div>
+        <p>Hyakkimaru and Dororo develop one of the most genuine relationships in anime entirely through behavior — they don't talk about how they feel, they just act, and you understand everything. Dororo herself is chaotic, funny, and immediately loveable — a specific kind of scrappy kid you recognize. The show never lectures you.</p>
+      </div>
+      <div class="perspective perspective-f">
+        <div class="perspective-label"><div class="dot dot-f"></div> Her angle</div>
+        <p>The moral architecture is complex in the Martin sense: Hyakkimaru's father made a deal with twelve demons, trading his son's body parts for political power. The show asks whether a son owes anything to a father who sold him, and whether the debts of the past can be repaid at all. The political backdrop of feudal Japan's competing lords adds real stakes.</p>
+      </div>
+      <div class="hook-block"><p><strong>Frieren-adjacent emotional register.</strong> Quiet, unhurried, earned. The darkness is purposeful — you'll feel it rather than be assaulted by it.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num">06</span>
+      <div class="title-block">
+        <div class="title">Maoyuu Maou Yuusha</div>
+        <div class="hook">Spice & Wolf if Lawrence and Holo were trying to end a war instead of trading fur</div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="perspective perspective-m">
+        <div class="perspective-label"><div class="dot dot-m"></div> His angle</div>
+        <p>The Demon Queen is Holo with an economics degree. The banter between her and the Hero has the same warm intellectual friction — two people who need each other and are figuring out how to admit it. The humor is warm, the chemistry is immediate. Given your shared Spice & Wolf 9, you will feel this dynamic within the first episode.</p>
+      </div>
+      <div class="perspective perspective-f">
+        <div class="perspective-label"><div class="dot dot-f"></div> Her angle</div>
+        <p>The core idea is genuinely clever: the Demon Queen argues that ending the war suddenly would cause economic and political collapse on both sides, so they must manage a controlled peace while pretending the war continues. It's a geopolitical strategy game — multi-step chess with real consequences. The Church as a political faction, the Merchant Union as an amoral power bloc — the world has Code Geass-level institutional complexity.</p>
+      </div>
+      <div class="hook-block"><p><strong>The most direct Spice & Wolf successor on this list.</strong> Looser execution, same DNA. Her interest in strategy plus his love of the banter dynamic makes this the easiest co-watch sell.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num">07</span>
+      <div class="title-block">
+        <div class="title">Youjo Senki <em>(Saga of Tanya the Evil)</em></div>
+        <div class="hook">A salaryman's psychology in a child soldier's body in alt-WWI Europe</div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="perspective perspective-m">
+        <div class="perspective-label"><div class="dot dot-m"></div> His angle</div>
+        <p>Tanya has Tony Soprano energy — you follow someone with deeply questionable values and find them completely compelling because their internal logic is consistent. She's genuinely funny precisely because her rational self-interest keeps colliding with an irrational world that insists on things like faith and heroism. The absurdity is adult rather than juvenile.</p>
+      </div>
+      <div class="perspective perspective-f">
+        <div class="perspective-label"><div class="dot dot-f"></div> Her angle</div>
+        <p>The military strategy is exceptional — Tanya consistently outthinks opponents through genuine tactical creativity, not plot armor. The ideological conflict is serious: Tanya's pure rationalism against "Being X's" insistence that humans require faith. The alt-WWI European political backdrop is richly detailed. Her Code Geass and AoT appetite for strategically brilliant protagonists will be satisfied here.</p>
+      </div>
+      <div class="hook-block"><p><strong>Alt-European setting, no cultural distance.</strong> The darkness and the comedy feed each other perfectly — neither overwhelms the other.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num">08</span>
+      <div class="title-block">
+        <div class="title">Oshi no Ko</div>
+        <div class="hook">The first episode is 90 minutes and functions as a complete film. Watch it as an event</div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="perspective perspective-m">
+        <div class="perspective-label"><div class="dot dot-m"></div> His angle</div>
+        <p>The cynicism is funny rather than depressing — the humor comes from recognizing exactly how the entertainment industry works and watching characters navigate it with various degrees of self-awareness. The ensemble underneath the sharp exterior is genuinely warm. The characters have the interiority you value — their behavior makes sense from the inside.</p>
+      </div>
+      <div class="perspective perspective-f">
+        <div class="perspective-label"><div class="dot dot-f"></div> Her angle</div>
+        <p>The protagonist Aquamarine is playing a long, cold game of revenge through the entertainment industry — his calculations across multiple steps are Code Geass-adjacent in their patience and precision. The show asks serious ideological questions about authenticity versus performance, and what it costs people to trade their real selves for public personas. Martin-level willingness to let good people fail.</p>
+      </div>
+      <div class="hook-block"><p><strong>Watch the first episode together before deciding anything.</strong> If it lands, continue. If not, you've lost 90 minutes and gained a conversation. It almost always lands.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num">09</span>
+      <div class="title-block">
+        <div class="title">86 <em>(Eighty-Six)</em></div>
+        <div class="hook">European military sci-fi — her ideological stakes, his earned character chemistry</div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="perspective perspective-m">
+        <div class="perspective-label"><div class="dot dot-m"></div> His angle</div>
+        <p>Vladilena and Shin's dynamic is slow-burn and earned — two people carrying weight they don't talk about, communicating more through what they don't say. The Spearhead squad has genuine ensemble warmth. The humor exists and lands when it appears. The character work is what you stay for after the premise pulls you in.</p>
+      </div>
+      <div class="perspective perspective-f">
+        <div class="perspective-label"><div class="dot dot-f"></div> Her angle</div>
+        <p>Vladilena is ideologically driven in the precise way her favorite protagonists are — a true believer fighting a system built on ethnic discrimination, navigating the gap between her ideals and what she can actually change. Shin's arc moves in a different ideological direction: commitment to the dead he leads. Two protagonists with strong internal moral architecture pulling in different directions.</p>
+      </div>
+      <div class="hook-block"><p><strong>Slow burn that fully pays off.</strong> A-1 Pictures animation. European naming conventions and political structure — no cultural distance. Give it 4 episodes.</p></div>
+    </div>
+  </div>
+
+</div>
+
+<p class="section-label">Second Tier — Excellent but More Specific</p>
+<div class="list">
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num">10</span>
+      <div class="title-block">
+        <div class="title">Chainsaw Man</div>
+        <div class="hook">Denji's goals are embarrassingly small — food, a girlfriend, a normal life. That's what makes him human</div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="perspective perspective-m">
+        <div class="perspective-label"><div class="dot dot-m"></div> His angle</div>
+        <p>Denji is more human than any grand-mission hero because his ambitions are genuinely small and recognizable. Power is chaotic in the Aqua sense — a specific kind of impossible person you know immediately. The trio of Denji, Power, and Aki has the found-family warmth of your best ensemble shows, underneath all the chaos.</p>
+      </div>
+      <div class="perspective perspective-f">
+        <div class="perspective-label"><div class="dot dot-f"></div> Her angle</div>
+        <p>The thematic darkness is serious — the show is fundamentally about people being used and discarded by systems that treat them as tools. Makima, the primary antagonist, is one of the most ideologically chilling villains in recent anime: her worldview is coherent and that's what makes her terrifying. Her Monster and AoT tolerance will be tested here in the best way.</p>
+      </div>
+      <div class="hook-block"><p><strong>Works on either list but is stronger as a co-watch.</strong> MAPPA animation matching Demon Slayer for spectacle. The character work is what stays with you afterward.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num">11</span>
+      <div class="title-block">
+        <div class="title">Jujutsu Kaisen</div>
+        <div class="hook">The ensemble warmth carries it when the spectacle gets loud</div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="perspective perspective-m">
+        <div class="perspective-label"><div class="dot dot-m"></div> His angle</div>
+        <p>Yuji, Nobara, and Megumi have TBBT-quality group chemistry — the banter is genuine, the warmth is real. The humor is well-integrated rather than tonal whiplash. Yuji himself is likeable in a simple, earnest way that grows on you. The ensemble expands well without losing coherence.</p>
+      </div>
+      <div class="perspective perspective-f">
+        <div class="perspective-label"><div class="dot dot-f"></div> Her angle</div>
+        <p>Gojo Satoru is ideologically driven in the most interesting way — the strongest person alive, whose entire strategy is to outlive the conservative old guard and reshape the system from the top by graduating a new generation of strong sorcerers. His confrontation with the establishment is Code Geass-coded. The cursed energy system has internal logic that rewards her systematic thinking.</p>
+      </div>
+      <div class="hook-block"><p><strong>The biggest modern action anime and worth experiencing together.</strong> MAPPA animation that genuinely warrants the spectacle. The first film (Jujutsu Kaisen 0) works as a standalone prequel introduction evening.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num">12</span>
+      <div class="title-block">
+        <div class="title">Erased <em>(Boku dake ga Inai Machi)</em></div>
+        <div class="hook">12 tight episodes. Two evenings maximum. A thriller with a warm human center</div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="perspective perspective-m">
+        <div class="perspective-label"><div class="dot dot-m"></div> His angle</div>
+        <p>Satoru is emotionally withdrawn in a specific recognizable way — a person who keeps everyone at arm's length and calls it self-sufficiency. The childhood friendship at the center of the story is warm and genuine without being saccharine. You'll place him immediately as someone you've met.</p>
+      </div>
+      <div class="perspective perspective-f">
+        <div class="perspective-label"><div class="dot dot-f"></div> Her angle</div>
+        <p>The thriller mechanics are tight — a time-loop mystery with a murder to prevent, a killer to identify, and a limited window to act. The moral stakes are real and the pacing is relentless. Her Steins;Gate appreciation for time-mechanics-as-thriller will find familiar satisfaction here, in a more compact and emotionally grounded form.</p>
+      </div>
+      <div class="hook-block"><p><strong>The easiest entry on this list.</strong> Short enough to start without commitment, good enough that you'll finish without wanting to stop.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num">13</span>
+      <div class="title-block">
+        <div class="title">Re:Zero</div>
+        <div class="hook">Her darkness tolerance carries you through. Patience required — episode 6 is where it starts</div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="perspective perspective-m">
+        <div class="perspective-label"><div class="dot dot-m"></div> His angle</div>
+        <p>Subaru is recognizable in an uncomfortable way — the person who mistakes enthusiasm for competence and keeps being surprised when reality disagrees. His growth is hard-earned and honest. The ensemble (especially Rem) has genuine warmth underneath the darkness. Western fantasy setting means no cultural distance.</p>
+      </div>
+      <div class="perspective perspective-f">
+        <div class="perspective-label"><div class="dot dot-f"></div> Her angle</div>
+        <p>The strategic dimension deepens significantly after episode 6 — Return by Death is a power that requires essentially running the same scenario repeatedly, gathering information like a chess player replaying a lost game. Emilia's political arc is about leading through conviction against people who want to use her. The world's political structure rewards her systematic attention.</p>
+      </div>
+      <div class="hook-block"><p><strong>Only attempt as a co-watch.</strong> Her tolerance for darkness and her interest in the strategic mechanics carry both of you through the slow start. Commit to episode 8 before judging.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num">14</span>
+      <div class="title-block">
+        <div class="title">Golden Kamuy</div>
+        <div class="hook">You both dismissed Apothecary Diaries for the same reason and it became a 9. Same logic</div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="perspective perspective-m">
+        <div class="perspective-label"><div class="dot dot-m"></div> His angle</div>
+        <p>The ensemble is one of anime's best — every member is a specific kind of crazy that you recognize immediately. The humor is adult and absurdist in the GTO sense. Sugimoto, the protagonist, has Onizuka's quality: genuinely dangerous and genuinely kind simultaneously, and somehow both feel authentic.</p>
+      </div>
+      <div class="perspective perspective-f">
+        <div class="perspective-label"><div class="dot dot-f"></div> Her angle</div>
+        <p>The historical layer is rich — post-Russo-Japanese War, various imperial factions competing for hidden Ainu gold, political stakes that extend from the individual to the geopolitical. The strategic dimension of the multi-sided treasure hunt is genuinely complex, with every faction having different goals and methods.</p>
+      </div>
+      <div class="hook-block"><p><strong>Second attempt recommended as a co-watch specifically.</strong> The Ainu cultural specificity that felt like homework solo reads differently with company to share the discovery. Retry together, give it 3 episodes.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num">15</span>
+      <div class="title-block">
+        <div class="title">Mushishi</div>
+        <div class="hook">Her recommendation. Not Chinese. A meditation on being human, told one quiet story at a time</div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="perspective perspective-m">
+        <div class="perspective-label"><div class="dot dot-m"></div> His angle</div>
+        <p>Each episode is a complete, self-contained human story. The supernatural element — mushi, primitive life-forms that blur the boundary between the living and the inanimate — is never the point. It's always a vehicle for a human situation, a relationship, a choice. Episodic but the lack of throughline is less punishing when you're watching with someone.</p>
+      </div>
+      <div class="perspective perspective-f">
+        <div class="perspective-label"><div class="dot dot-f"></div> Her angle</div>
+        <p>The philosophical depth is genuine. Ginko, the wandering healer, operates on a principle of minimal intervention — observing and treating rather than judging or reshaping. The show asks serious questions about the relationship between humans and the world they don't fully understand, between the known and the unknowable. Her recommendation, and she's right.</p>
+      </div>
+      <div class="hook-block"><p><strong>The episodic structure that might bore you solo becomes atmospheric and pleasant as a co-watch ritual.</strong> One or two episodes at a time, no urgency.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num">16</span>
+      <div class="title-block">
+        <div class="title">Steins;Gate — The Movie</div>
+        <div class="hook">A light Kurisu-focused epilogue. One evening, no preparation needed beyond having seen the series</div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="perspective perspective-m">
+        <div class="perspective-label"><div class="dot dot-m"></div> His angle</div>
+        <p>Lighter than the series in every respect. The Okabe/Kurisu dynamic gets room to breathe without the heroic suffering mechanics of the back half. The warmth of the early slice-of-life episodes returns. A satisfying close to something she loves.</p>
+      </div>
+      <div class="perspective perspective-f">
+        <div class="perspective-label"><div class="dot dot-f"></div> Her angle</div>
+        <p>Kurisu-centric perspective on events that happened in the background of the series. Emotional payoff for everything the series built. If Steins;Gate is something she loves, this is the proper ending she deserves to see.</p>
+      </div>
+      <div class="hook-block"><p><strong>Low-investment co-watch evening.</strong> Good for when you want something familiar and warm rather than a new commitment.</p></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function toggle(header) {
+  const card = header.parentElement;
+  card.classList.toggle('open');
+}
+</script>
+</body>
+</html>
